@@ -359,8 +359,9 @@ if ( isset( $almgr_section_map[ $almgr_current_tab ] ) ) {
 						<p><?php esc_html_e( 'Import assets from CSV using a strict fixed header and create-only behavior.', 'asset-lending-manager' ); ?></p>
 						<p>
 							<strong><?php esc_html_e( 'Required CSV header:', 'asset-lending-manager' ); ?></strong>
-							<code>Title;Structure;Type;State;Level;External_Code;Description;Manufacturer;Model;Wp_Status;Kit_Component_Titles</code>
+							<code>Title;Structure;Type;State;Level;External_Code;Description;Manufacturer;Model;Wp_Status;Kit_Component_Titles;Warehouse</code>
 						</p>
+						<p><?php esc_html_e( 'The last column, Warehouse, is optional: files without it are still accepted. Use the slug of an existing warehouse, or leave the cell empty for no warehouse. A Kit with a warehouse assigns it to all its components, including existing assets; the report lists every change as a warning. While warehouse management is off, the column is ignored.', 'asset-lending-manager' ); ?></p>
 						<p>
 							<strong><?php esc_html_e( 'Allowed values:', 'asset-lending-manager' ); ?></strong>
 							<?php esc_html_e( 'Structure = component|kit, State = available|maintenance|retired, Wp_Status = publish|draft (default publish).', 'asset-lending-manager' ); ?>
@@ -441,6 +442,10 @@ if ( isset( $almgr_section_map[ $almgr_current_tab ] ) ) {
 							'label' => __( 'skipped', 'asset-lending-manager' ),
 							'color' => '#8a6d3b',
 						),
+						'warning' => array(
+							'label' => __( 'warning', 'asset-lending-manager' ),
+							'color' => '#996800',
+						),
 						'error'   => array(
 							'label' => __( 'error', 'asset-lending-manager' ),
 							'color' => '#b32d2e',
@@ -474,6 +479,7 @@ if ( isset( $almgr_section_map[ $almgr_current_tab ] ) ) {
 								<th><?php esc_html_e( 'Created', 'asset-lending-manager' ); ?></th>
 								<th><?php esc_html_e( 'Updated', 'asset-lending-manager' ); ?></th>
 								<th><?php esc_html_e( 'Skipped', 'asset-lending-manager' ); ?></th>
+								<th><?php esc_html_e( 'Warnings', 'asset-lending-manager' ); ?></th>
 								<th><?php esc_html_e( 'Errors', 'asset-lending-manager' ); ?></th>
 							</tr>
 						</thead>
@@ -483,6 +489,7 @@ if ( isset( $almgr_section_map[ $almgr_current_tab ] ) ) {
 								<td><?php echo esc_html( (string) ( $almgr_assets_report_counts['created'] ?? 0 ) ); ?></td>
 								<td><?php echo esc_html( (string) ( $almgr_assets_report_counts['updated'] ?? 0 ) ); ?></td>
 								<td><?php echo esc_html( (string) ( $almgr_assets_report_counts['skipped'] ?? 0 ) ); ?></td>
+								<td><?php echo esc_html( (string) ( $almgr_assets_report_counts['warnings'] ?? 0 ) ); ?></td>
 								<td><?php echo esc_html( (string) ( $almgr_assets_report_counts['errors'] ?? 0 ) ); ?></td>
 							</tr>
 						</tbody>
@@ -625,9 +632,10 @@ if ( isset( $almgr_section_map[ $almgr_current_tab ] ) ) {
 						<p><?php esc_html_e( 'Export published assets to CSV with strict columns compatible with assets import.', 'asset-lending-manager' ); ?></p>
 						<p>
 							<strong><?php esc_html_e( 'Exported CSV header:', 'asset-lending-manager' ); ?></strong>
-							<code>Title;Structure;Type;State;Level;External_Code;Description;Manufacturer;Model;Wp_Status;Kit_Component_Titles</code>
+							<code>Title;Structure;Type;State;Level;External_Code;Description;Manufacturer;Model;Wp_Status;Kit_Component_Titles;Warehouse</code>
 						</p>
 						<p><?php esc_html_e( 'Scope: published assets only. For kits, Kit_Component_Titles uses | as separator.', 'asset-lending-manager' ); ?></p>
+						<p><?php esc_html_e( 'Warehouse contains the saved home warehouse slug, also while warehouse management is off, so the export can be used as a backup.', 'asset-lending-manager' ); ?></p>
 					</div>
 				</div>
 				<div class="postbox">

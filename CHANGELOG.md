@@ -26,7 +26,10 @@ TAGS: Added, Changed, Deprecated, Removed, Fixed, Security.
 ### Added
 - REST `GET /assets` and the `almgr/list-assets` Ability accept `warehouse` (home warehouse slug) and `warehouse_unassigned` (assets with no home warehouse). The frontend catalog gained a "Not assigned" warehouse option.
 - New REST error codes shared with the Abilities: `almgr_warehouse_disabled`, `almgr_warehouse_not_found`, `almgr_invalid_warehouse_filter` (HTTP 400).
+- Assets CSV import and export: optional 12th column `Warehouse` (home warehouse slug). The import still accepts the old 11-column header. A Kit with a warehouse assigns it to all its components, including existing assets; a conflict with another Kit rejects the Kit row without changes. The export always writes the saved value, also while warehouse management is off.
+- Assets import report: new `warning` status and "Warnings" counter (warehouse ignored, component warehouse replaced by its Kit, existing asset moved by a Kit). The dry run reports the same conflicts and warnings as the real import.
 ### Changed
+- CSV contract: the assets export header now has 12 columns (`...;Kit_Component_Titles;Warehouse`). Tools that read the old 11-column export must accept the extra column.
 - Filtering by warehouse while warehouse management is off now returns `almgr_warehouse_disabled` instead of being silently ignored. The warehouse filter row of the frontend catalog is no longer shown to logged-in users while warehouse management is off.
 - Cooperative return now always asks for the current physical location, with warehouse management on or off (previously the location was skipped when warehouse management was on). The home warehouse is shown as a reference and is never changed by a return.
 - Labels: "Location" is now "Current physical location" and "Warehouse" is "Home warehouse" in forms, the asset editor and filters; the asset detail shows a combined "Warehouse / Location" line when warehouse management is on. Slugs, field keys and REST/Abilities keys are unchanged.

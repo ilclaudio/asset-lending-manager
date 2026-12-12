@@ -24,7 +24,7 @@ It is split into two parts:
 - Delimiter is semicolon (`;`).
 - Header is fixed and matches import contract:
 
-`Title;Structure;Type;State;Level;External_Code;Description;Manufacturer;Model;Wp_Status;Kit_Component_Titles`
+`Title;Structure;Type;State;Level;External_Code;Description;Manufacturer;Model;Wp_Status;Kit_Component_Titles;Warehouse`
 
 ### 4) Which assets are exported
 
@@ -44,6 +44,7 @@ It is split into two parts:
 - `Model`: ACF field `almgr_model`.
 - `Wp_Status`: always `publish` (because export scope is publish only).
 - `Kit_Component_Titles`: for kits, component titles separated with `|`; for non-kit assets, empty value.
+- `Warehouse`: home warehouse slug, empty when none. Always written, also while warehouse management is off, so the export works as a backup and can be imported again.
 
 ### 6) Open in spreadsheet applications
 
@@ -68,7 +69,7 @@ It is split into two parts:
 
 - The procedure writes exactly one fixed header row:
 
-`Title;Structure;Type;State;Level;External_Code;Description;Manufacturer;Model;Wp_Status;Kit_Component_Titles`
+`Title;Structure;Type;State;Level;External_Code;Description;Manufacturer;Model;Wp_Status;Kit_Component_Titles;Warehouse`
 
 ### 4) Dataset query
 
@@ -78,7 +79,7 @@ It is split into two parts:
 
 ### 5) Row mapping
 
-- For each asset, the procedure reads taxonomy slugs (`structure`, `type`, `state`, `level`), ACF fields (`almgr_external_code`, `almgr_manufacturer`, `almgr_model`) via `ALMGR_ACF_Asset_Adapter`, `post_title`, `post_content`, and sets `Wp_Status` to `publish`.
+- For each asset, the procedure reads taxonomy slugs (`structure`, `type`, `state`, `level`, `warehouse`), ACF fields (`almgr_external_code`, `almgr_manufacturer`, `almgr_model`) via `ALMGR_ACF_Asset_Adapter`, `post_title`, `post_content`, and sets `Wp_Status` to `publish`.
 
 ### 6) Kit component serialization
 

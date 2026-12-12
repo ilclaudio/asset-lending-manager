@@ -251,13 +251,14 @@ class ALMGR_Tools_Manager_Helpers_Unit_Test extends TestCase {
 		$this->assertSame( 'create_only', $assets_report['import_mode'] );
 		$this->assertSame( 'execute', $assets_report['run_mode'] );
 		$this->assertSame( 'assets.csv', $assets_report['file_name'] );
-		$this->assertSame( 'Title;Structure;Type;State;Level;External_Code;Description;Manufacturer;Model;Wp_Status;Kit_Component_Titles', $assets_report['header'] );
+		$this->assertSame( 'Title;Structure;Type;State;Level;External_Code;Description;Manufacturer;Model;Wp_Status;Kit_Component_Titles;Warehouse', $assets_report['header'] );
 		$this->assertSame(
 			array(
 				'processed' => 0,
 				'created'   => 0,
 				'updated'   => 0,
 				'skipped'   => 0,
+				'warnings'  => 0,
 				'errors'    => 0,
 			),
 			$assets_report['counts']

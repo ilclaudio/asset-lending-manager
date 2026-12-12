@@ -16,6 +16,34 @@ defined( 'ABSPATH' ) || exit;
 class ALMGR_Tools_Manager {
 
 	/**
+	 * Assets CSV columns accepted before the optional Warehouse column was added.
+	 *
+	 * An import file may still use exactly these 11 columns.
+	 *
+	 * @var string[]
+	 */
+	private const ASSETS_CSV_BASE_HEADER = array(
+		'Title',
+		'Structure',
+		'Type',
+		'State',
+		'Level',
+		'External_Code',
+		'Description',
+		'Manufacturer',
+		'Model',
+		'Wp_Status',
+		'Kit_Component_Titles',
+	);
+
+	/**
+	 * Optional 12th assets CSV column: slug of the asset home warehouse.
+	 *
+	 * @var string
+	 */
+	private const ASSETS_CSV_WAREHOUSE_COLUMN = 'Warehouse';
+
+	/**
 	 * Register runtime hooks for Tools actions.
 	 *
 	 * @return void
@@ -414,7 +442,7 @@ class ALMGR_Tools_Manager {
 
 		fputcsv(
 			$output,
-			array( 'Title', 'Structure', 'Type', 'State', 'Level', 'External_Code', 'Description', 'Manufacturer', 'Model', 'Wp_Status', 'Kit_Component_Titles' ),
+			$this->get_assets_csv_header(),
 			';',
 			'"',
 			'\\'
@@ -446,39 +474,9 @@ class ALMGR_Tools_Manager {
 			}
 
 			foreach ( $asset_ids as $asset_id ) {
-				$asset_id     = (int) $asset_id;
-				$asset_title  = (string) get_the_title( $asset_id );
-				$structure    = $this->get_assets_export_term_slug( $asset_id, ALMGR_ASSET_STRUCTURE_TAXONOMY_SLUG );
-				$type         = $this->get_assets_export_term_slug( $asset_id, ALMGR_ASSET_TYPE_TAXONOMY_SLUG );
-				$state        = $this->get_assets_export_term_slug( $asset_id, ALMGR_ASSET_STATE_TAXONOMY_SLUG );
-				$level        = $this->get_assets_export_term_slug( $asset_id, ALMGR_ASSET_LEVEL_TAXONOMY_SLUG );
-				$external     = (string) ALMGR_ACF_Asset_Adapter::get_custom_field( 'almgr_external_code', $asset_id );
-				$description  = (string) get_post_field( 'post_content', $asset_id );
-				$manufacturer = (string) ALMGR_ACF_Asset_Adapter::get_custom_field( 'almgr_manufacturer', $asset_id );
-				$model        = (string) ALMGR_ACF_Asset_Adapter::get_custom_field( 'almgr_model', $asset_id );
-
-				$kit_titles = '';
-				if ( ALMGR_ASSET_KIT_SLUG === $structure ) {
-					$kit_titles = $this->get_assets_export_kit_component_titles( $asset_id );
-				}
-
-				$row = array(
-					$this->sanitize_users_export_csv_cell( $asset_title ),
-					$this->sanitize_users_export_csv_cell( $structure ),
-					$this->sanitize_users_export_csv_cell( $type ),
-					$this->sanitize_users_export_csv_cell( $state ),
-					$this->sanitize_users_export_csv_cell( $level ),
-					$this->sanitize_users_export_csv_cell( $external ),
-					$this->sanitize_users_export_csv_cell( $description ),
-					$this->sanitize_users_export_csv_cell( $manufacturer ),
-					$this->sanitize_users_export_csv_cell( $model ),
-					$this->sanitize_users_export_csv_cell( 'publish' ),
-					$this->sanitize_users_export_csv_cell( $kit_titles ),
-				);
-
 				fputcsv(
 					$output,
-					$row,
+					$this->get_assets_export_row( (int) $asset_id ),
 					';',
 					'"',
 					'\\'
@@ -490,6 +488,59 @@ class ALMGR_Tools_Manager {
 		} while ( $rows === $per_page );
 
 		exit;
+	}
+
+	/**
+	 * Return the assets CSV header written by the export (12 columns).
+	 *
+	 * @return string[]
+	 */
+	private function get_assets_csv_header() {
+		return array_merge( self::ASSETS_CSV_BASE_HEADER, array( self::ASSETS_CSV_WAREHOUSE_COLUMN ) );
+	}
+
+	/**
+	 * Build one assets CSV export row, in the column order of get_assets_csv_header().
+	 *
+	 * The Warehouse column always carries the saved home warehouse slug, also
+	 * while warehouse management is off: the export doubles as a backup and
+	 * must not drop data silently.
+	 *
+	 * @param int $asset_id Asset post ID.
+	 * @return string[]
+	 */
+	private function get_assets_export_row( $asset_id ) {
+		$asset_id     = (int) $asset_id;
+		$asset_title  = (string) get_the_title( $asset_id );
+		$structure    = $this->get_assets_export_term_slug( $asset_id, ALMGR_ASSET_STRUCTURE_TAXONOMY_SLUG );
+		$type         = $this->get_assets_export_term_slug( $asset_id, ALMGR_ASSET_TYPE_TAXONOMY_SLUG );
+		$state        = $this->get_assets_export_term_slug( $asset_id, ALMGR_ASSET_STATE_TAXONOMY_SLUG );
+		$level        = $this->get_assets_export_term_slug( $asset_id, ALMGR_ASSET_LEVEL_TAXONOMY_SLUG );
+		$external     = (string) ALMGR_ACF_Asset_Adapter::get_custom_field( 'almgr_external_code', $asset_id );
+		$description  = (string) get_post_field( 'post_content', $asset_id );
+		$manufacturer = (string) ALMGR_ACF_Asset_Adapter::get_custom_field( 'almgr_manufacturer', $asset_id );
+		$model        = (string) ALMGR_ACF_Asset_Adapter::get_custom_field( 'almgr_model', $asset_id );
+		$warehouse    = $this->get_assets_export_term_slug( $asset_id, ALMGR_ASSET_WAREHOUSE_TAXONOMY_SLUG );
+
+		$kit_titles = '';
+		if ( ALMGR_ASSET_KIT_SLUG === $structure ) {
+			$kit_titles = $this->get_assets_export_kit_component_titles( $asset_id );
+		}
+
+		return array(
+			$this->sanitize_users_export_csv_cell( $asset_title ),
+			$this->sanitize_users_export_csv_cell( $structure ),
+			$this->sanitize_users_export_csv_cell( $type ),
+			$this->sanitize_users_export_csv_cell( $state ),
+			$this->sanitize_users_export_csv_cell( $level ),
+			$this->sanitize_users_export_csv_cell( $external ),
+			$this->sanitize_users_export_csv_cell( $description ),
+			$this->sanitize_users_export_csv_cell( $manufacturer ),
+			$this->sanitize_users_export_csv_cell( $model ),
+			$this->sanitize_users_export_csv_cell( 'publish' ),
+			$this->sanitize_users_export_csv_cell( $kit_titles ),
+			$this->sanitize_users_export_csv_cell( $warehouse ),
+		);
 	}
 
 	/**
@@ -1296,12 +1347,13 @@ class ALMGR_Tools_Manager {
 			'import_mode' => $import_mode,
 			'run_mode'    => $run_mode,
 			'file_name'   => $file_name,
-			'header'      => 'Title;Structure;Type;State;Level;External_Code;Description;Manufacturer;Model;Wp_Status;Kit_Component_Titles',
+			'header'      => implode( ';', $this->get_assets_csv_header() ),
 			'counts'      => array(
 				'processed' => 0,
 				'created'   => 0,
 				'updated'   => 0,
 				'skipped'   => 0,
+				'warnings'  => 0,
 				'errors'    => 0,
 			),
 			'logs'        => array(),
@@ -1379,20 +1431,7 @@ class ALMGR_Tools_Manager {
 	 * @return array
 	 */
 	private function process_assets_csv_import( $file_path, $file_name, $import_mode, $run_mode ) {
-		$report          = $this->new_assets_import_report( $import_mode, $run_mode, $file_name );
-		$expected_header = array(
-			'Title',
-			'Structure',
-			'Type',
-			'State',
-			'Level',
-			'External_Code',
-			'Description',
-			'Manufacturer',
-			'Model',
-			'Wp_Status',
-			'Kit_Component_Titles',
-		);
+		$report = $this->new_assets_import_report( $import_mode, $run_mode, $file_name );
 
 		try {
 			$file = new SplFileObject( $file_path );
@@ -1410,24 +1449,40 @@ class ALMGR_Tools_Manager {
 
 		$header_row = $file->fgetcsv( ';', '"', '\\' );
 		$header_row = $this->normalize_assets_csv_row( $header_row );
-		if ( $expected_header !== $header_row ) {
+		if ( $this->get_assets_csv_header() === $header_row ) {
+			$column_count = count( $this->get_assets_csv_header() );
+		} elseif ( self::ASSETS_CSV_BASE_HEADER === $header_row ) {
+			$column_count = count( self::ASSETS_CSV_BASE_HEADER );
+		} else {
 			$this->add_assets_import_error(
 				$report,
 				1,
 				'',
 				sprintf(
 					/* translators: %s: expected CSV header with semicolon delimiter. */
-					__( 'Invalid CSV header. Expected exactly: %s', 'asset-lending-manager' ),
-					'Title;Structure;Type;State;Level;External_Code;Description;Manufacturer;Model;Wp_Status;Kit_Component_Titles'
+					__( 'Invalid CSV header. Expected: %s (the last column, Warehouse, is optional).', 'asset-lending-manager' ),
+					implode( ';', $this->get_assets_csv_header() )
 				)
 			);
 			return $report;
 		}
 
-		$assets_indexes  = $this->get_assets_import_existing_indexes();
-		$seen_title_keys = array();
-		$queued_kits     = array();
-		$line_number     = 1;
+		$assets_indexes    = $this->get_assets_import_existing_indexes();
+		$seen_title_keys   = array();
+		$queued_kits       = array();
+		$line_number       = 1;
+		$warehouse_enabled = ALMGR_Asset_Manager::is_warehouse_enabled();
+
+		/*
+		 * Warehouse state produced by this run, kept in memory so that a dry run
+		 * reports the same conflicts and warnings as a real run (assets are not
+		 * saved in a dry run). Keys are asset IDs (negative in a dry run).
+		 */
+		$warehouse_state = array(
+			'warehouses' => array(), // Asset ID => warehouse slug ('' = none) set by this run.
+			'titles'     => array(), // Asset ID => title, for the assets created by this run.
+			'kits'       => array(), // Component ID => list of published Kits created by this run with a warehouse.
+		);
 
 		while ( ! $file->eof() ) {
 			++$line_number;
@@ -1440,7 +1495,7 @@ class ALMGR_Tools_Manager {
 			if ( $this->is_empty_assets_csv_row( $row ) ) {
 				continue;
 			}
-			if ( 11 !== count( $row ) ) {
+			if ( count( $row ) !== $column_count ) {
 				$this->add_assets_import_error(
 					$report,
 					$line_number,
@@ -1461,6 +1516,7 @@ class ALMGR_Tools_Manager {
 			$model_raw          = $row[8];
 			$wp_status_raw      = $row[9];
 			$kit_components_raw = $row[10];
+			$warehouse_raw      = isset( $row[11] ) ? $row[11] : '';
 
 			if ( '' === $asset_title_raw || '' === $structure_raw || '' === $type_raw || '' === $state_raw || '' === $level_raw || '' === $manufacturer_raw || '' === $model_raw ) {
 				$this->add_assets_import_error(
@@ -1609,6 +1665,26 @@ class ALMGR_Tools_Manager {
 				continue;
 			}
 
+			// Warehouse (optional column): an empty cell leaves the asset unassigned.
+			$warehouse    = '';
+			$row_warnings = array();
+			if ( '' !== $warehouse_raw ) {
+				if ( ! $warehouse_enabled ) {
+					$row_warnings[] = __( 'Warehouse ignored: warehouse management is off.', 'asset-lending-manager' );
+				} else {
+					$warehouse = sanitize_title( $warehouse_raw );
+					if ( '' === $warehouse || ! $this->assets_import_term_exists( ALMGR_ASSET_WAREHOUSE_TAXONOMY_SLUG, $warehouse ) ) {
+						$this->add_assets_import_error(
+							$report,
+							$line_number,
+							$asset_title,
+							__( 'Invalid Warehouse. Use an existing warehouse taxonomy slug.', 'asset-lending-manager' )
+						);
+						continue;
+					}
+				}
+			}
+
 			$asset_row = array(
 				'title'                    => $asset_title,
 				'title_key'                => $asset_title_key,
@@ -1623,6 +1699,8 @@ class ALMGR_Tools_Manager {
 				'model'                    => $model,
 				'wp_status'                => $wp_status,
 				'kit_component_titles_raw' => (string) $kit_components_raw,
+				'warehouse'                => $warehouse,
+				'warnings'                 => $row_warnings,
 			);
 
 			++$report['counts']['processed'];
@@ -1644,6 +1722,13 @@ class ALMGR_Tools_Manager {
 					$create_result->get_error_message()
 				);
 				continue;
+			}
+
+			$created_id                                   = (int) $create_result['id'];
+			$warehouse_state['titles'][ $created_id ]     = $asset_title;
+			$warehouse_state['warehouses'][ $created_id ] = $warehouse;
+			foreach ( $row_warnings as $row_warning ) {
+				$this->add_assets_import_warning( $report, $line_number, $asset_title, $row_warning );
 			}
 
 			$assets_indexes['by_title'][ $asset_title_key ][] = $create_result;
@@ -1715,7 +1800,28 @@ class ALMGR_Tools_Manager {
 				continue;
 			}
 
-			$create_result = $this->create_assets_import_asset( $asset_row, $run_mode, $line_number, $report, $component_ids );
+			// D10/D12: a Kit with a warehouse propagates it to every component, all or nothing.
+			$kit_warehouse     = (string) $asset_row['warehouse'];
+			$warehouse_plan    = array(
+				'changes'  => array(),
+				'warnings' => array(),
+			);
+			$component_ids     = array_values( array_unique( $component_ids ) );
+			$kit_has_warehouse = '' !== $kit_warehouse;
+			if ( $kit_has_warehouse ) {
+				$warehouse_plan = $this->plan_assets_import_kit_warehouse( $kit_warehouse, $component_ids, $warehouse_state );
+				if ( is_wp_error( $warehouse_plan ) ) {
+					$this->add_assets_import_error(
+						$report,
+						$line_number,
+						$asset_title,
+						$warehouse_plan->get_error_message()
+					);
+					continue;
+				}
+			}
+
+			$create_result = $this->create_assets_import_asset( $asset_row, $run_mode, $line_number, $report, $component_ids, $warehouse_plan['changes'] );
 			if ( is_wp_error( $create_result ) ) {
 				$this->add_assets_import_error(
 					$report,
@@ -1724,6 +1830,29 @@ class ALMGR_Tools_Manager {
 					$create_result->get_error_message()
 				);
 				continue;
+			}
+
+			$kit_id                                   = (int) $create_result['id'];
+			$warehouse_state['titles'][ $kit_id ]     = $asset_title;
+			$warehouse_state['warehouses'][ $kit_id ] = $kit_warehouse;
+			if ( $kit_has_warehouse ) {
+				foreach ( $component_ids as $component_id ) {
+					$warehouse_state['warehouses'][ $component_id ] = $kit_warehouse;
+					if ( 'publish' === (string) $asset_row['wp_status'] ) {
+						$warehouse_state['kits'][ $component_id ][] = array(
+							'kit_id'    => $kit_id,
+							'title'     => $asset_title,
+							'warehouse' => $kit_warehouse,
+						);
+					}
+				}
+			}
+
+			foreach ( (array) $asset_row['warnings'] as $row_warning ) {
+				$this->add_assets_import_warning( $report, $line_number, $asset_title, $row_warning );
+			}
+			foreach ( $warehouse_plan['warnings'] as $component_warning ) {
+				$this->add_assets_import_warning( $report, $line_number, $component_warning['title'], $component_warning['message'] );
 			}
 
 			$assets_indexes['by_title'][ (string) $asset_row['title_key'] ][] = $create_result;
@@ -1789,9 +1918,10 @@ class ALMGR_Tools_Manager {
 	 * @param int    $line_number CSV line number.
 	 * @param array  $report Report array passed by reference.
 	 * @param array  $component_ids Kit component IDs (only used when structure=kit).
+	 * @param array  $warehouse_changes Kit components whose warehouse must change: component ID => previous slug.
 	 * @return array|WP_Error
 	 */
-	private function create_assets_import_asset( array $asset_row, $run_mode, $line_number, array &$report, array $component_ids = array() ) {
+	private function create_assets_import_asset( array $asset_row, $run_mode, $line_number, array &$report, array $component_ids = array(), array $warehouse_changes = array() ) {
 		$asset_title = (string) $asset_row['title'];
 		$title_slug  = (string) $asset_row['title_slug'];
 		$structure   = (string) $asset_row['structure'];
@@ -1860,12 +1990,37 @@ class ALMGR_Tools_Manager {
 			ALMGR_ACF_Asset_Adapter::delete_custom_field( 'almgr_external_code', $asset_id );
 		}
 
+		$warehouse = isset( $asset_row['warehouse'] ) ? (string) $asset_row['warehouse'] : '';
+		if ( '' !== $warehouse && ! ALMGR_Asset_Manager::set_asset_warehouse( $asset_id, $warehouse ) ) {
+			wp_delete_post( $asset_id, true );
+			return new WP_Error(
+				'assets_import_warehouse_assignment_failed',
+				__( 'Unable to assign the warehouse.', 'asset-lending-manager' )
+			);
+		}
+
 		if ( ALMGR_ASSET_KIT_SLUG === $structure && ! empty( $component_ids ) ) {
 			$save_components_result = $this->save_assets_import_kit_components( $asset_id, $component_ids );
 			if ( is_wp_error( $save_components_result ) ) {
 				wp_delete_post( $asset_id, true );
 				return $save_components_result;
 			}
+		}
+
+		// Kit row is atomic: if one component cannot take the warehouse, undo every change of the row.
+		$applied_changes = array();
+		foreach ( $warehouse_changes as $component_id => $previous_warehouse ) {
+			if ( ! ALMGR_Asset_Manager::set_asset_warehouse( (int) $component_id, $warehouse ) ) {
+				foreach ( $applied_changes as $applied_id => $applied_previous ) {
+					$this->restore_assets_import_warehouse( (int) $applied_id, (string) $applied_previous );
+				}
+				wp_delete_post( $asset_id, true );
+				return new WP_Error(
+					'assets_import_warehouse_propagation_failed',
+					__( 'Unable to propagate the Kit warehouse to its components. No change was made for this row.', 'asset-lending-manager' )
+				);
+			}
+			$applied_changes[ $component_id ] = $previous_warehouse;
 		}
 
 		++$report['counts']['created'];
@@ -1916,6 +2071,172 @@ class ALMGR_Tools_Manager {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Plan the warehouse propagation of an imported Kit, without writing anything.
+	 *
+	 * Applies D10 (all or nothing, conflict with another Kit of a different
+	 * warehouse rejects the row) and D12 (the Kit wins over its components).
+	 * Conflicts come from ALMGR_Asset_Manager::get_kit_warehouse_conflicts(),
+	 * the rule shared with the editor, plus the Kits created earlier in this
+	 * run, so that a dry run reports the same result as a real run.
+	 *
+	 * @param string $kit_warehouse   Warehouse slug of the Kit row.
+	 * @param int[]  $component_ids   Component IDs of the Kit (negative for assets simulated in a dry run).
+	 * @param array  $warehouse_state Warehouse state produced by this run (see process_assets_csv_import()).
+	 * @return array|WP_Error Array with 'changes' (component ID => previous slug) and 'warnings' (title, message), or WP_Error on conflict.
+	 */
+	private function plan_assets_import_kit_warehouse( $kit_warehouse, array $component_ids, array $warehouse_state ) {
+		$conflicts = array();
+
+		$saved_component_ids = array_values(
+			array_filter(
+				$component_ids,
+				static function ( $component_id ) {
+					return $component_id > 0;
+				}
+			)
+		);
+		foreach ( ALMGR_Asset_Manager::get_kit_warehouse_conflicts( 0, $kit_warehouse, $saved_component_ids ) as $conflict ) {
+			$conflicts[ $conflict['component_id'] . '|' . $conflict['kit_id'] ] = array(
+				'component_id' => (int) $conflict['component_id'],
+				'kit_title'    => (string) get_the_title( (int) $conflict['kit_id'] ),
+				'warehouse'    => (string) $conflict['warehouse'],
+			);
+		}
+
+		foreach ( $component_ids as $component_id ) {
+			$run_kits = isset( $warehouse_state['kits'][ $component_id ] ) ? (array) $warehouse_state['kits'][ $component_id ] : array();
+			foreach ( $run_kits as $run_kit ) {
+				if ( $run_kit['warehouse'] === $kit_warehouse ) {
+					continue;
+				}
+				$conflicts[ $component_id . '|' . $run_kit['kit_id'] ] = array(
+					'component_id' => (int) $component_id,
+					'kit_title'    => (string) $run_kit['title'],
+					'warehouse'    => $this->get_assets_import_warehouse_name( (string) $run_kit['warehouse'] ),
+				);
+			}
+		}
+
+		if ( ! empty( $conflicts ) ) {
+			$messages = array();
+			foreach ( $conflicts as $conflict ) {
+				$messages[] = sprintf(
+					/* translators: 1: component title, 2: other Kit title, 3: other Kit warehouse name. */
+					__( 'Component "%1$s" also belongs to Kit "%2$s" with warehouse "%3$s".', 'asset-lending-manager' ),
+					$this->get_assets_import_asset_title( $conflict['component_id'], $warehouse_state ),
+					$conflict['kit_title'],
+					$conflict['warehouse']
+				);
+			}
+
+			return new WP_Error(
+				'assets_import_kit_warehouse_conflict',
+				__( 'Kit rejected: its warehouse conflicts with another Kit. No change was made for this row.', 'asset-lending-manager' ) . ' ' . implode( ' ', $messages )
+			);
+		}
+
+		$changes            = array();
+		$warnings           = array();
+		$kit_warehouse_name = $this->get_assets_import_warehouse_name( $kit_warehouse );
+		foreach ( $component_ids as $component_id ) {
+			$created_by_run = isset( $warehouse_state['titles'][ $component_id ] );
+			if ( array_key_exists( $component_id, $warehouse_state['warehouses'] ) ) {
+				$current = (string) $warehouse_state['warehouses'][ $component_id ];
+			} else {
+				$current_term = $component_id > 0 ? ALMGR_Asset_Manager::get_asset_warehouse( $component_id ) : null;
+				$current      = $current_term ? (string) $current_term->slug : '';
+			}
+
+			if ( $current === $kit_warehouse ) {
+				continue;
+			}
+			$changes[ $component_id ] = $current;
+
+			$title = $this->get_assets_import_asset_title( $component_id, $warehouse_state );
+			if ( $created_by_run ) {
+				// D12: only a warehouse written in the component row is overridden; an empty cell simply follows the Kit.
+				if ( '' !== $current ) {
+					$warnings[] = array(
+						'title'   => $title,
+						'message' => sprintf(
+							/* translators: 1: warehouse name from the component row, 2: Kit warehouse name. */
+							__( 'Warehouse "%1$s" replaced by the Kit warehouse "%2$s".', 'asset-lending-manager' ),
+							$this->get_assets_import_warehouse_name( $current ),
+							$kit_warehouse_name
+						),
+					);
+				}
+				continue;
+			}
+
+			// Choice 1/3 of phase 4.2: every existing asset whose warehouse changes is reported.
+			$warnings[] = array(
+				'title'   => $title,
+				'message' => '' === $current
+					? sprintf(
+						/* translators: %s: Kit warehouse name. */
+						__( 'Existing asset: warehouse set to "%s" by the Kit.', 'asset-lending-manager' ),
+						$kit_warehouse_name
+					)
+					: sprintf(
+						/* translators: 1: previous warehouse name, 2: Kit warehouse name. */
+						__( 'Existing asset: warehouse changed from "%1$s" to "%2$s" by the Kit.', 'asset-lending-manager' ),
+						$this->get_assets_import_warehouse_name( $current ),
+						$kit_warehouse_name
+					),
+			);
+		}
+
+		return array(
+			'changes'  => $changes,
+			'warnings' => $warnings,
+		);
+	}
+
+	/**
+	 * Put back the warehouse an asset had before a rolled back Kit row.
+	 *
+	 * @param int    $asset_id           Asset post ID.
+	 * @param string $previous_warehouse Previous warehouse slug, '' when the asset had none.
+	 * @return void
+	 */
+	private function restore_assets_import_warehouse( $asset_id, $previous_warehouse ) {
+		if ( '' === $previous_warehouse ) {
+			wp_set_object_terms( (int) $asset_id, array(), ALMGR_ASSET_WAREHOUSE_TAXONOMY_SLUG, false );
+			return;
+		}
+
+		ALMGR_Asset_Manager::set_asset_warehouse( (int) $asset_id, $previous_warehouse );
+	}
+
+	/**
+	 * Return the display name of a warehouse slug, or the slug itself when the term is missing.
+	 *
+	 * @param string $warehouse_slug Warehouse slug.
+	 * @return string
+	 */
+	private function get_assets_import_warehouse_name( $warehouse_slug ) {
+		$term = get_term_by( 'slug', (string) $warehouse_slug, ALMGR_ASSET_WAREHOUSE_TAXONOMY_SLUG );
+
+		return $term instanceof WP_Term ? (string) $term->name : (string) $warehouse_slug;
+	}
+
+	/**
+	 * Return the title of an asset, also for an asset simulated in a dry run.
+	 *
+	 * @param int   $asset_id        Asset post ID (negative in a dry run).
+	 * @param array $warehouse_state Warehouse state produced by this run.
+	 * @return string
+	 */
+	private function get_assets_import_asset_title( $asset_id, array $warehouse_state ) {
+		if ( isset( $warehouse_state['titles'][ $asset_id ] ) ) {
+			return (string) $warehouse_state['titles'][ $asset_id ];
+		}
+
+		return $asset_id > 0 ? (string) get_the_title( (int) $asset_id ) : '';
 	}
 
 	/**
@@ -2076,6 +2397,29 @@ class ALMGR_Tools_Manager {
 		);
 
 		++$report['counts']['errors'];
+	}
+
+	/**
+	 * Add a warning row to assets import report.
+	 *
+	 * A warning never rejects the row: the asset is created anyway.
+	 *
+	 * @param array  $report Report array passed by reference.
+	 * @param int    $line CSV line number.
+	 * @param string $title Title of the asset the warning is about.
+	 * @param string $message Warning message.
+	 * @return void
+	 */
+	private function add_assets_import_warning( array &$report, $line, $title, $message ) {
+		$this->add_assets_import_log_entry(
+			$report,
+			$line,
+			$title,
+			'warning',
+			$message
+		);
+
+		++$report['counts']['warnings'];
 	}
 
 	/**
