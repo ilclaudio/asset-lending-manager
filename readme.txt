@@ -4,9 +4,9 @@ Author URI: https://www.claudiobattaglino.it/
 Author: IoClaudio
 Tags: asset management, loans, library, inventory, organization
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.3
+Stable tag: 0.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,22 +134,22 @@ On classic themes, basic setup usually only requires installing the plugin and a
 
 For full release notes see `CHANGELOG.md`.
 
+= 0.3.4 =
+* Checked compatibility with WordPress 7.2.
+
 = 0.3.3 =
 * Fixed: search autocomplete dropdown layout for logged-in users.
 
 = 0.3.2 =
-* Fixed: Installation formatting for classic and block themes.
+* Fixed: Installation section formatting.
 
 = 0.3.1 =
-* Fixed: checked compatibility with WordPress 7.1; no code changes required.
+* Checked compatibility with WordPress 7.1.
 
 = 0.3.0 =
-* Added: full asset history page for operators via `[almgr_asset_history]`.
-* Added: optional contact form to send email messages to the current asset owner.
-* Fixed: kit loan approval, direct assignment, and state changes now affect only eligible components; excluded components are skipped safely and reported to the operator.
-* Fixed: maintenance/restore kit behavior and ACF write handling are now more robust and consistent.
-* Fixed: operator actions (direct assignment, state change, restore) now reject non-published assets.
-* Fixed: asset list search field no longer collides with the WordPress reserved search query variable.
+* Added: asset history page and contact form to email the current asset owner.
+* Fixed: kit transfers and state changes affect only eligible components.
+* Fixed: operator actions reject non-published assets; asset search no longer clashes with WordPress search.
 
 
 == Credits ==
@@ -163,6 +163,9 @@ Both licenses are compatible with GPLv2 or later. License files are included in 
 
 
 == Upgrade Notice ==
+
+= 0.3.4 =
+WordPress 7.2 compatibility check. No code changes, no database changes; no manual intervention required.
 
 = 0.3.3 =
 Fixes the search autocomplete dropdown layout for logged-in users. CSS-only change; no database changes; no manual intervention required.
