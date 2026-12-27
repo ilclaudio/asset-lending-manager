@@ -198,6 +198,26 @@ class ALMGR_Assets_Export_Integration_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Titles must be exported as typed, without the HTML entities added for display.
+	 *
+	 * @return void
+	 */
+	public function test_export_titles_do_not_contain_html_entities(): void {
+		$component_id = $this->create_test_asset( array( 'post_title' => "l'Astronomia n62 - Tubo & filtro" ) );
+		$kit_id       = $this->create_test_asset( array( 'structure' => ALMGR_ASSET_KIT_SLUG ) );
+		update_post_meta( $kit_id, 'almgr_components', array( $component_id ) );
+
+		$this->assertSame(
+			"l'Astronomia n62 - Tubo & filtro",
+			$this->call_export_helper( 'get_assets_export_title', array( $component_id ) )
+		);
+		$this->assertSame(
+			"l'Astronomia n62 - Tubo & filtro",
+			$this->call_export_helper( 'get_assets_export_kit_component_titles', array( $kit_id ) )
+		);
+	}
+
+	/**
 	 * A hard-deleted component post (wp_delete_post with force=true) is silently
 	 * skipped because get_post() returns null; only titles of existing posts appear.
 	 *

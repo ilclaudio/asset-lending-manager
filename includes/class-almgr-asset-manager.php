@@ -428,6 +428,18 @@ class ALMGR_Asset_Manager {
 	}
 
 	/**
+	 * Return the displayed asset title as plain text, without HTML entities.
+	 *
+	 * Use it where the title is not printed as HTML, such as plain text emails.
+	 *
+	 * @param int|WP_Post $asset Asset post ID or object.
+	 * @return string
+	 */
+	public static function get_plain_title( $asset ) {
+		return html_entity_decode( get_the_title( $asset ), ENT_QUOTES, 'UTF-8' );
+	}
+
+	/**
 	 * Return the human-readable identifier code for an asset.
 	 *
 	 * The code is composed of the ALMGR_ASSET_CODE_PREFIX constant followed by a

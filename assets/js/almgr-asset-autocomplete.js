@@ -46,7 +46,7 @@
 		}
 
 		/**
-		 * Escape text for safe HTML output.
+		 * Escape text for safe HTML output, including double-quoted attributes.
 		 *
 		 * @param {string} text Text to escape.
 		 * @return {string}
@@ -54,7 +54,7 @@
 		function escapeHtml(text) {
 			var div = document.createElement('div');
 			div.textContent = text;
-			return div.innerHTML;
+			return div.innerHTML.replace(/"/g, '&quot;');
 		}
 
 		/**

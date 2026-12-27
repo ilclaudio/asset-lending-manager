@@ -106,7 +106,7 @@ class ALMGR_Contact_Manager {
 		}
 
 		$sender      = wp_get_current_user();
-		$asset_title = get_the_title( $asset_id );
+		$asset_title = ALMGR_Asset_Manager::get_plain_title( $asset_id );
 		$owner_id    = (int) get_post_meta( $asset_id, '_almgr_current_owner', true );
 
 		$to = $this->build_recipient_list( $owner_id );
@@ -129,7 +129,7 @@ class ALMGR_Contact_Manager {
 			$from_address = sanitize_email( (string) get_bloginfo( 'admin_email' ) );
 		}
 		$from_name = (string) $this->settings->get( 'email.from_name', '' );
-		$from_name = $from_name ? $from_name : get_bloginfo( 'name' );
+		$from_name = $from_name ? $from_name : wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 		$from_name = str_replace( array( "\r", "\n" ), '', $from_name );
 
 		$headers = array(

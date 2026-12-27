@@ -495,7 +495,7 @@ class ALMGR_Notification_Manager {
 		// Build email headers: plain text encoding and custom From address.
 		$from_address = sanitize_email( $this->get_from_address() );
 		$from_name    = $this->settings->get( 'email.from_name', '' );
-		$from_name    = $from_name ? $from_name : get_bloginfo( 'name' );
+		$from_name    = $from_name ? $from_name : wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 		$from_name    = str_replace( array( "\r", "\n" ), '', $from_name );
 		$headers      = array_merge(
 			array(
@@ -594,7 +594,7 @@ class ALMGR_Notification_Manager {
 	 */
 	private function get_asset_base_placeholders( $asset_id ) {
 		return array(
-			'{ASSET_TITLE}' => get_the_title( $asset_id ),
+			'{ASSET_TITLE}' => ALMGR_Asset_Manager::get_plain_title( $asset_id ),
 			'{ASSET_URL}'   => get_permalink( $asset_id ),
 		);
 	}

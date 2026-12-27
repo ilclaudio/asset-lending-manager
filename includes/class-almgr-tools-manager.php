@@ -447,7 +447,7 @@ class ALMGR_Tools_Manager {
 
 			foreach ( $asset_ids as $asset_id ) {
 				$asset_id     = (int) $asset_id;
-				$asset_title  = (string) get_the_title( $asset_id );
+				$asset_title  = $this->get_assets_export_title( $asset_id );
 				$structure    = $this->get_assets_export_term_slug( $asset_id, ALMGR_ASSET_STRUCTURE_TAXONOMY_SLUG );
 				$type         = $this->get_assets_export_term_slug( $asset_id, ALMGR_ASSET_TYPE_TAXONOMY_SLUG );
 				$state        = $this->get_assets_export_term_slug( $asset_id, ALMGR_ASSET_STATE_TAXONOMY_SLUG );
@@ -516,6 +516,19 @@ class ALMGR_Tools_Manager {
 	}
 
 	/**
+	 * Return the asset title for CSV export, as typed by the user.
+	 *
+	 * Avoids get_the_title(), which replaces quotes and dashes with HTML entities
+	 * that would be stored in the title when the file is imported again.
+	 *
+	 * @param int $asset_id Asset post ID.
+	 * @return string
+	 */
+	private function get_assets_export_title( $asset_id ) {
+		return html_entity_decode( (string) get_post_field( 'post_title', $asset_id, 'raw' ), ENT_QUOTES, 'UTF-8' );
+	}
+
+	/**
 	 * Return pipe-separated component titles for a kit asset.
 	 *
 	 * @param int $kit_id Kit asset post ID.
@@ -536,7 +549,7 @@ class ALMGR_Tools_Manager {
 				continue;
 			}
 
-			$title = trim( (string) get_the_title( (int) $component_id ) );
+			$title = trim( $this->get_assets_export_title( (int) $component_id ) );
 			if ( '' === $title ) {
 				continue;
 			}

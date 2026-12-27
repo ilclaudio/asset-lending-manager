@@ -233,7 +233,7 @@ class ALMGR_Autocomplete_Manager {
 		if ( $selected_asset_id > 0 ) {
 			$selected_post = get_post( $selected_asset_id );
 			if ( $selected_post instanceof WP_Post && ALMGR_ASSET_CPT_SLUG === $selected_post->post_type ) {
-				$selected_title = get_the_title( $selected_post );
+				$selected_title = ALMGR_Asset_Manager::get_plain_title( $selected_post );
 			} else {
 				$selected_asset_id = 0;
 			}
@@ -260,6 +260,16 @@ class ALMGR_Autocomplete_Manager {
 		global $post;
 
 		return $post && has_shortcode( $post->post_content, 'almgr_asset_history' );
+	}
+
+	/**
+	 * Decode HTML entities, because the widget receives plain text and escapes it itself.
+	 *
+	 * @param string $text Text that may contain HTML entities.
+	 * @return string
+	 */
+	private function to_plain_text( $text ) {
+		return html_entity_decode( (string) $text, ENT_QUOTES, 'UTF-8' );
 	}
 
 	/**
@@ -295,10 +305,10 @@ class ALMGR_Autocomplete_Manager {
 				}
 				$results[] = array(
 					'id'          => $post->ID,
-					'title'       => $wrapper->title,
-					'description' => wp_trim_words( wp_strip_all_tags( $post->post_content ), (int) $this->settings->get( 'autocomplete.description_length', ALMGR_AUTOCOMPLETE_DESC_LENGTH ), '...' ),
-					'structure'   => ! empty( $wrapper->almgr_structure ) ? implode( ', ', $wrapper->almgr_structure ) : '',
-					'type'        => ! empty( $wrapper->almgr_type ) ? implode( ', ', $wrapper->almgr_type ) : '',
+					'title'       => $this->to_plain_text( $wrapper->title ),
+					'description' => $this->to_plain_text( wp_trim_words( wp_strip_all_tags( $post->post_content ), (int) $this->settings->get( 'autocomplete.description_length', ALMGR_AUTOCOMPLETE_DESC_LENGTH ), '...' ) ),
+					'structure'   => ! empty( $wrapper->almgr_structure ) ? $this->to_plain_text( implode( ', ', $wrapper->almgr_structure ) ) : '',
+					'type'        => ! empty( $wrapper->almgr_type ) ? $this->to_plain_text( implode( ', ', $wrapper->almgr_type ) ) : '',
 					'permalink'   => $wrapper->permalink,
 				);
 			}

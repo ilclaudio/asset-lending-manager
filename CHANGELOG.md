@@ -20,16 +20,18 @@ TAGS: Added, Changed, Deprecated, Removed, Fixed, Security.
 5) Introduce return concept.
 
 
-
 ## [0.3.5] - 2026-12-27
-### Fixed
-- Asset images not shown when a lazy-load plugin is active.
-- Asset description cut after an image when a lazy-load plugin adds `<noscript>` tags (WordPress 7.2).
+### Added
+- Integration and E2E tests for asset page markup, search autocomplete, emails and CSV export.
 ### Changed
 - Search autocomplete: the whole result is now clickable, not only the title.
-- Added unit and integration tests.
-
-
+### Fixed
+- Asset images not shown when a lazy-load plugin is active.
+- Line breaks, headings, lists and other formatting lost in the asset description.
+- Asset description cut after an image when a lazy-load plugin adds `<noscript>` tags (WordPress 7.2).
+- Apostrophes, dashes and other characters in asset titles shown as HTML codes in search suggestions, emails and assets CSV export.
+- Current page in pagination not announced to screen readers on classic themes.
+- `plugin-config.php` is always loaded from the plugin directory.
 
 ## [0.3.4] - 2026-12-12
 ### Fixed
