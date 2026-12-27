@@ -20,27 +20,30 @@ TAGS: Added, Changed, Deprecated, Removed, Fixed, Security.
 5) Introduce return concept.
 
 
+## [0.3.5] - 2026-12-27
+### Fixed
+- Asset images not shown when a lazy-load plugin is active.
+- Asset description cut after an image when a lazy-load plugin adds `<noscript>` tags (WordPress 7.2).
+### Changed
+- Search autocomplete: the whole result is now clickable, not only the title.
+
 
 ## [0.3.4] - 2026-12-12
 ### Fixed
 - Checked compatibility with WordPress 7.2: no code changes required.
 - Reviewed input sanitization and output escaping: no issues found.
 
-
 ## [0.3.3] - 2026-10-19
 ### Fixed
 - Search autocomplete dropdown layout for logged-in users.
-
 
 ## [0.3.2] - 2026-08-21
 ### Fixed
 - readme.txt Installation section: classic and block themes now render as separate subsections; the email sender step is shared by both.
 
-
 ## [0.3.1] - 2026-08-21
 ### Fixed
 - Checked compatibility with WordPress 7.1: no code changes required.
-
 
 ## [0.3.0] - 2026-07-01
 ### Added
@@ -60,12 +63,10 @@ TAGS: Added, Changed, Deprecated, Removed, Fixed, Security.
 - Skipped components are shown as a warning after the action.
 - Full-height layout for the asset detail page.
 
-
 ## [0.2.3] - 2026-05-23
 ### Fixed
 - Checked compatibility with WordPress 7.0: no code changes required.
 - Small admin CSS adjustment and documentation typos.
-
 
 ## [0.2.2] - 2026-05-02
 ### Fixed
@@ -73,7 +74,6 @@ TAGS: Added, Changed, Deprecated, Removed, Fixed, Security.
 ### Security
 - REST API moved to native WordPress routes; manual Basic Auth removed.
 - `do_blocks()` output escaped with `wp_kses_post()` in fallback templates.
-
 
 ## [0.2.1] - 2026-04-14
 ### Added
@@ -88,13 +88,11 @@ TAGS: Added, Changed, Deprecated, Removed, Fixed, Security.
 ### Security
 - Hardening from code audit.
 
-
 ## [0.1.1] - 2026-04-01
 ### Added
 - Read-only REST API (`/wp-json/almgr/v1/`) for assets and members, with an admin settings tab.
 ### Security
 - Resource-status checks on all AJAX endpoints.
-
 
 ## [0.1.0] - 2026-03-15
 First public release.
@@ -111,11 +109,9 @@ First public release.
 - Invalid QR codes no longer redirect to the home page.
 - Consistent approver policy for unowned assets.
 
-
 ## [DEV-0.0.2] - 2026-03-11
 Internal development version, not released publicly.
 - Reworked loan flow, QR code display and search, settings, `maintenance` and `retired` states, accessibility and security fixes.
-
 
 ## [DEV-0.0.1] - 2026-02-22
 First internal development version, ready for internal tests.
