@@ -38,6 +38,8 @@ $almgr_is_operator              = is_user_logged_in() && current_user_can( ALMGR
 $almgr_asset_post = get_post( $almgr_asset_id );
 if ( $almgr_asset_post instanceof WP_Post && ALMGR_ASSET_CPT_SLUG === $almgr_asset_post->post_type ) {
 	$almgr_asset_content = (string) apply_filters( 'the_content', $almgr_asset_post->post_content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Applies the core content rendering pipeline to asset descriptions.
+	// Lazy-load plugins append noscript fallbacks: since WordPress 7.2 wp_kses() drops everything after a noscript tag.
+	$almgr_asset_content = (string) preg_replace( '#<noscript\b[^>]*>.*?</noscript>#is', '', $almgr_asset_content );
 }
 
 if ( $almgr_owner_id > 0 ) {
