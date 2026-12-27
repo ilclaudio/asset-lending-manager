@@ -241,8 +241,7 @@ msgstr "Slug componente ambiguo per \"%s\"."
 #: admin/almgr-tools-page.php:104
 msgid "An error occurred while loading default terms."
 msgstr ""
-"Si è verificato un errore durante il caricamento dei termini predefiniti.Si "
-"è verificato un errore durante il caricamento dei termini predefiniti."
+"Si è verificato un errore durante il caricamento dei termini predefiniti."
 
 #: includes/class-almgr-notification-manager.php:453
 msgid "an operator"
@@ -416,9 +415,7 @@ msgstr "Stato risorsa"
 
 #: includes/class-almgr-loan-manager.php:2194
 msgid "Asset state cannot be changed from its current state."
-msgstr ""
-"Lo stato della risorsa non può essere modificato dallo stato attuale.Lo "
-"stato della risorsa non può essere modificato rispetto al suo stato attuale."
+msgstr "Lo stato della risorsa non può essere modificato dallo stato attuale."
 
 #: templates/shortcodes/asset-view.php:640
 #: templates/shortcodes/asset-view.php:644
@@ -620,7 +617,6 @@ msgstr "Annullata"
 msgid "Cannot approve: asset is no longer available for loan."
 msgstr ""
 "Impossibile approvare: la risorsa non è più disponibile per il prestito."
-"Impossibile approvare: la risorsa non è più disponibile per il prestito."
 
 #: includes/class-almgr-loan-manager.php:1907
 msgid "Cannot assign an asset that is in maintenance or retired state."
@@ -632,8 +628,7 @@ msgstr "Impossibile assegnare una risorsa in stato di manutenzione o ritirata."
 msgid "Cannot start CSV export because headers are already sent."
 msgstr ""
 "Impossibile avviare l'esportazione CSV: le intestazioni sono già state "
-"inviate.Impossibile avviare l'esportazione CSV perché gli header sono già "
-"stati inviati."
+"inviate."
 
 #: templates/shortcodes/partials/asset-history-table.php:50
 #: templates/shortcodes/partials/asset-history-table.php:81
@@ -1052,8 +1047,6 @@ msgstr "Esporta utenti CSV"
 msgid "Export users to CSV with strict columns compatible with users import."
 msgstr ""
 "Esporta gli utenti in CSV con colonne compatibili con l'importazione utenti."
-"Esporta gli utenti in CSV con colonne rigorose compatibili con l'import "
-"utenti."
 
 #: admin/almgr-tools-page.php:113
 msgid "Export: generate CSV reports from plugin data."
@@ -1113,9 +1106,7 @@ msgstr "Registrazione della voce nello storico per il componente non riuscita."
 #: includes/class-almgr-loan-manager.php:1456
 #: includes/class-almgr-loan-manager.php:1956
 msgid "Failed to log history entry for kit component."
-msgstr ""
-"Impossibile registrare la voce di storico per il componente del kit."
-"Impossibile registrare la voce nella cronologia per il componente del kit."
+msgstr "Impossibile registrare la voce di storico per il componente del kit."
 
 #: includes/class-almgr-loan-manager.php:1441
 #: includes/class-almgr-loan-manager.php:1941
@@ -1197,9 +1188,7 @@ msgstr "Filtri aperti per impostazione predefinita"
 
 #: includes/class-almgr-tools-manager.php:860
 msgid "First_Name and Last_Name cannot be empty after sanitization."
-msgstr ""
-"Nome e Cognome non possono essere vuoti dopo la sanitizzazione.First_Name e "
-"Last_Name non possono essere vuoti dopo la sanitizzazione."
+msgstr "Nome e Cognome non possono essere vuoti dopo la sanitizzazione."
 
 #: admin/almgr-settings-page.php:127
 msgid "From address"
@@ -1472,7 +1461,6 @@ msgstr "Importa utenti da CSV con validazione rigorosa dell'intestazione."
 msgid "Import: upload structured CSV files to create or update records."
 msgstr ""
 "Importazione: carica file CSV strutturati per creare o aggiornare i dati."
-"Importazione: carica file CSV strutturati per creare o aggiornare record."
 
 #. %s: link to Frontend settings tab
 #: admin/plugin-main-page.php:105
@@ -1555,7 +1543,6 @@ msgstr "Termine di tassonomia stato non valido."
 #: includes/class-almgr-tools-manager.php:1551
 msgid "Invalid State. Allowed values are: available, maintenance, retired."
 msgstr ""
-"Stato non valido. I valori consentiti sono: available, maintenance, retired."
 "Stato non valido. I valori consentiti sono: available, maintenance, retired."
 
 #: includes/class-almgr-tools-manager.php:1581
@@ -1671,7 +1658,6 @@ msgstr "Richiesta di prestito approvata con successo."
 #: includes/class-almgr-loan-manager.php:661
 msgid "Loan request approved successfully. The page will reload."
 msgstr ""
-"Richiesta di prestito approvata con successo. La pagina verrà ricaricata."
 "Richiesta di prestito approvata con successo. La pagina verrà ricaricata."
 
 #: admin/almgr-settings-page.php:237
@@ -2455,7 +2441,6 @@ msgstr "Richiesta approvata"
 msgid "Request automatically canceled: asset approved for another user."
 msgstr ""
 "Richiesta annullata automaticamente: la risorsa è stata approvata per un "
-"altro utente.Richiesta annullata automaticamente: risorsa approvata per un "
 "altro utente."
 
 #: admin/almgr-settings-page.php:50
@@ -2709,15 +2694,13 @@ msgstr "Configurazione mittente"
 msgid "Sender email address. Leave empty to use the site admin email."
 msgstr ""
 "Indirizzo email del mittente. Lascia vuoto per usare l'email "
-"dell'amministratore del sito.Indirizzo email del mittente. Lascia vuoto per "
-"usare l'email dell'amministratore del sito."
+"dell'amministratore del sito."
 
 #: admin/almgr-settings-page.php:120
 msgid "Sender name shown in outgoing emails. Leave empty to use the site name."
 msgstr ""
 "Nome mittente mostrato nelle email in uscita. Lascia vuoto per usare il nome "
-"del sito.Nome del mittente mostrato nelle email in uscita. Lascia vuoto per "
-"usare il nome del sito."
+"del sito."
 
 #. %s: name of the loan request section.
 #: templates/shortcodes/asset-view.php:395
@@ -2806,7 +2789,6 @@ msgstr ""
 msgid "Showing the last 10 loan history entries for this asset."
 msgstr ""
 "Visualizzazione delle ultime 10 voci dello storico prestiti per questa "
-"risorsa.Vengono mostrate le ultime 10 voci dello storico prestiti per questa "
 "risorsa."
 
 #: admin/plugin-main-page.php:89
@@ -2853,8 +2835,7 @@ msgstr "Saltato in modalità create_only: l'utente esiste già."
 msgid "Skipped in update_only mode: no existing user found for this email."
 msgstr ""
 "Ignorato in modalità update_only: nessun utente esistente trovato per questa "
-"email.Saltato in modalità update_only: nessun utente esistente trovato per "
-"questa email."
+"email."
 
 #: includes/class-almgr-tools-manager.php:936
 msgid "Skipped in update_only mode: user not found."
@@ -3044,9 +3025,7 @@ msgstr ""
 
 #: templates/shortcodes/asset-view.php:357
 msgid "To request a loan, you must log in as a member."
-msgstr ""
-"Per richiedere un prestito, è necessario accedere come membro.Per richiedere "
-"un prestito, è necessario effettuare l'accesso come socio."
+msgstr "Per richiedere un prestito, è necessario accedere come socio."
 
 #: admin/plugin-main-page.php:96
 msgid "To use the plugin with a block theme:"
@@ -3126,8 +3105,7 @@ msgstr "upsert"
 msgid "Use this section to manage data import, export and utility operations."
 msgstr ""
 "Usa questa sezione per gestire l'importazione, l'esportazione e le "
-"operazioni di utilità sui dati.Usa questa sezione per gestire importazione, "
-"esportazione e operazioni di utilità sui dati."
+"operazioni di utilità sui dati."
 
 #: includes/class-almgr-tools-manager.php:983
 msgid "User created."
@@ -3287,9 +3265,7 @@ msgstr "Sei già il proprietario di questa risorsa e non puoi richiederla."
 
 #: includes/class-almgr-autocomplete-manager.php:180
 msgid "You do not have permission to access asset autocomplete."
-msgstr ""
-"Non hai il permesso di accedere all'autocompletamento delle risorse.Non hai "
-"l'autorizzazione per accedere al completamento automatico delle risorse."
+msgstr "Non hai il permesso di accedere all'autocompletamento delle risorse."
 
 #: includes/class-almgr-rest-manager.php:228
 msgid "You do not have permission to access this resource."

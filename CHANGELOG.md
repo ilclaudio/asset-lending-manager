@@ -32,6 +32,7 @@ TAGS: Added, Changed, Deprecated, Removed, Fixed, Security.
 - Apostrophes, dashes and other characters in asset titles shown as HTML codes in search suggestions, emails and assets CSV export.
 - Current page in pagination not announced to screen readers on classic themes.
 - `plugin-config.php` is always loaded from the plugin directory.
+- Some Italian messages repeated the same sentence twice.
 
 ## [0.3.4] - 2026-12-12
 ### Fixed
