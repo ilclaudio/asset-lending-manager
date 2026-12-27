@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
 /**
  * The plugin configurations.
  */
-require 'plugin-config.php';
+require __DIR__ . '/plugin-config.php';
 
 // Load classes.
 require_once ALMGR_PLUGIN_DIR . 'includes/class-almgr-logger.php';

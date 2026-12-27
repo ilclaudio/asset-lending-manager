@@ -73,4 +73,94 @@ class ALMGR_Allowed_Html_Test extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( '<noscript', $output );
 		$this->assertSame( 1, substr_count( $output, 'https://example.org/a.jpg' ) );
 	}
+
+	/**
+	 * The formatting of the description must reach the asset detail page.
+	 *
+	 * @return void
+	 */
+	public function test_description_formatting_reaches_the_page() {
+		self::factory()->post->create(
+			array(
+				'post_type'    => ALMGR_ASSET_CPT_SLUG,
+				'post_status'  => 'publish',
+				'post_name'    => 'formatted-asset',
+				'post_content' => '<p>One<br>Two <em>three</em></p><h3>Heading</h3><ol><li>Item</li></ol><blockquote>Quote</blockquote><script>alert(1)</script>',
+			)
+		);
+
+		$output = wp_kses( do_shortcode( '[almgr_asset_view slug="formatted-asset"]' ), almgr_get_allowed_html() );
+
+		$this->assertMatchesRegularExpression( '#One<br ?/?>\s*Two#', $output );
+		$this->assertStringContainsString( '<em>three</em>', $output );
+		$this->assertMatchesRegularExpression( '#<h3[^>]*>Heading</h3>#', $output );
+		$this->assertMatchesRegularExpression( '#<ol[^>]*>\s*<li>Item</li>#', $output );
+		$this->assertMatchesRegularExpression( '#<blockquote[^>]*>.*Quote#s', $output );
+		$this->assertStringNotContainsString( '<script', $output );
+	}
+
+	/**
+	 * The featured image must keep its lazy-load URL in the asset detail and list pages.
+	 *
+	 * @dataProvider provide_asset_page_shortcodes
+	 *
+	 * @param string $shortcode Shortcode rendered by the page template.
+	 * @return void
+	 */
+	public function test_lazy_loaded_featured_image_reaches_the_page( $shortcode ) {
+		$asset_id      = self::factory()->post->create(
+			array(
+				'post_type'   => ALMGR_ASSET_CPT_SLUG,
+				'post_status' => 'publish',
+				'post_name'   => 'lazy-asset',
+			)
+		);
+		$attachment_id = self::factory()->attachment->create_object(
+			'lazy-asset.jpg',
+			$asset_id,
+			array( 'post_mime_type' => 'image/jpeg' )
+		);
+		wp_update_attachment_metadata(
+			$attachment_id,
+			array(
+				'width'  => 450,
+				'height' => 253,
+				'file'   => 'lazy-asset.jpg',
+			)
+		);
+		set_post_thumbnail( $asset_id, $attachment_id );
+
+		// Simulate a lazy-load plugin that moves the real URL to data-src.
+		add_filter(
+			'post_thumbnail_html',
+			static function ( $html ) {
+				return preg_replace( '/ src="([^"]+)"/', ' src="https://example.org/placeholder.gif" data-src="$1"', $html );
+			}
+		);
+
+		$tags = new WP_HTML_Tag_Processor( wp_kses( do_shortcode( $shortcode ), almgr_get_allowed_html() ) );
+
+		$this->assertTrue(
+			$tags->next_tag(
+				array(
+					'tag_name'   => 'img',
+					'class_name' => 'wp-post-image',
+				)
+			)
+		);
+		$this->assertSame( 'https://example.org/placeholder.gif', $tags->get_attribute( 'src' ) );
+		$this->assertSame( wp_get_attachment_url( $attachment_id ), $tags->get_attribute( 'data-src' ) );
+	}
+
+	/**
+	 * Shortcodes used by the asset detail and list templates.
+	 *
+	 * @return array<string, array<int, string>>
+	 */
+	public static function provide_asset_page_shortcodes() {
+		return array(
+			'detail' => array( '[almgr_asset_view slug="lazy-asset"]' ),
+			'list'   => array( '[almgr_asset_list]' ),
+		);
+	}
 }

@@ -176,10 +176,13 @@ function almgr_get_loan_status_labels() {
  * [almgr_asset_view]: forms, filter controls, tables, semantic elements,
  * data-* attributes used by frontend JS, and img tags from thumbnails.
  *
+ * Starts from the tags WordPress allows in post content, so asset descriptions
+ * keep their formatting, and adds what the plugin templates need.
+ *
  * @return array<string, array<string, bool>>
  */
 function almgr_get_allowed_html() {
-	return array(
+	$plugin_html = array(
 		// Semantic wrappers.
 		'article'  => array(
 			'class'         => true,
@@ -340,4 +343,11 @@ function almgr_get_allowed_html() {
 			'style'             => true,
 		),
 	);
+
+	$allowed_html = wp_kses_allowed_html( 'post' );
+	foreach ( $plugin_html as $tag => $attributes ) {
+		$allowed_html[ $tag ] = array_merge( $allowed_html[ $tag ] ?? array(), $attributes );
+	}
+
+	return $allowed_html;
 }
