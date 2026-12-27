@@ -265,7 +265,11 @@ function almgr_get_allowed_html() {
 			'fetchpriority' => true,
 			'srcset'        => true,
 			'sizes'         => true,
+			// Lazy-load plugins move the real URL to data-src/data-srcset or similar.
+			'data-*'        => true,
 		),
+		// Fallback image added by lazy-load plugins: without the wrapper it would show twice.
+		'noscript' => array(),
 		// Collapsible sections.
 		'details'  => array(
 			'id'    => true,
